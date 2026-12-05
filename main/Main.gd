@@ -54,8 +54,10 @@ func _build_rotate_overlay() -> void:
 func _process(_delta: float) -> void:
 	if rotate_overlay == null:
 		return
-	var vp := get_viewport().get_visible_rect().size
-	rotate_overlay.visible = vp.y > vp.x
+	# Use the real window size: with canvas_items stretching the viewport
+	# rect always reports the virtual 1920x1080 design size.
+	var ws := get_window().size
+	rotate_overlay.visible = ws.y > ws.x
 
 
 func show_main_menu() -> void:
