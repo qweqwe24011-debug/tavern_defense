@@ -1,0 +1,13 @@
+# Godot 4
+.godot/
+.import/
+export.cfg
+export_credentials.cfg
+*.translation
+build/
+*.tmp
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
