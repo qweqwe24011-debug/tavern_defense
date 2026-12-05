@@ -37,6 +37,16 @@ game/      Game, Board, Enemy, Tower, Projectile, Particles
 ui/        HUD, MainMenu, LevelSelect, UiKit
 ```
 
+## Мобильная/web-версия
+
+Веб-сборка лежит в `docs/` (HTML5, без потоков — работает на обычном статическом хостинге).
+Чтобы играть с телефона:
+
+1. В настройках репозитория: Settings → Pages → Source: `Deploy from a branch`, ветка `main`, папка `/docs`.
+2. Открой `https://<логин>.github.io/tavern_defense/` на телефоне (лучше в горизонтальной ориентации).
+
+Пересобрать веб-версию: `godot --headless --path . --export-release "Web" docs/index.html`.
+
 ## Самопроверка
 
 ```bash

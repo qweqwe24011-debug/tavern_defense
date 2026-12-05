@@ -3,9 +3,11 @@ extends Node
 ## developer modes (pass after `--` on the command line).
 
 var current_screen: Node = null
+var rotate_overlay: CanvasLayer = null
 
 
 func _ready() -> void:
+	_build_rotate_overlay()
 	var args := OS.get_cmdline_user_args()
 	if "--selftest" in args:
 		_run_selftest()
@@ -20,6 +22,40 @@ func clear_screen() -> void:
 	if current_screen != null and is_instance_valid(current_screen):
 		current_screen.queue_free()
 	current_screen = null
+
+
+func _build_rotate_overlay() -> void:
+	rotate_overlay = CanvasLayer.new()
+	rotate_overlay.layer = 100
+	rotate_overlay.visible = false
+	add_child(rotate_overlay)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	rotate_overlay.add_child(root)
+	var dim := ColorRect.new()
+	dim.color = Color("#1a140e")
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(center)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 24)
+	center.add_child(vb)
+	var title := UiKit.label("ПОВЕРНИ ТЕЛЕФОН", 72, UiKit.C_GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(title)
+	var hint := UiKit.label("Игра рассчитана на горизонтальный режим", 32, UiKit.C_TEXT)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(hint)
+
+
+func _process(_delta: float) -> void:
+	if rotate_overlay == null:
+		return
+	var vp := get_viewport().get_visible_rect().size
+	rotate_overlay.visible = vp.y > vp.x
 
 
 func show_main_menu() -> void:
