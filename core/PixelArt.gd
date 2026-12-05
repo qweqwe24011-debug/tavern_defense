@@ -4,7 +4,7 @@ extends RefCounted
 ## Textures are baked once into ImageTexture and cached.
 
 const PALETTE := {
-	"k": "#14101c", "w": "#f2ead8", "e": "#8a8898", "E": "#5a5868",
+	"k": "#150f0a", "w": "#f2ead8", "e": "#8a8898", "E": "#5a5868",
 	"s": "#a8a8b8", "S": "#787888", "b": "#a8703e", "B": "#6e4626",
 	"g": "#5aa83e", "G": "#3a742c", "l": "#b8f0a0", "r": "#d84a3a",
 	"R": "#8e2a24", "y": "#ffc83c", "o": "#e8863a", "c": "#6ae0e8",
