@@ -39,7 +39,11 @@ ui/        HUD, MainMenu, LevelSelect, UiKit
 
 ## Мобильная/web-версия
 
-Веб-сборка лежит в `docs/` (HTML5, без потоков — работает на обычном статическом хостинге).
+**Android APK:** `docs/TavernDefense.apk` (debug-подпись). Скачай файл на телефон и установи, разрешив установку из неизвестных источников.
+
+Пересобрать APK: `godot --headless --path . --export-debug "Android" docs/TavernDefense.apk` (нужны JDK 17 и Android SDK; для публикации в магазине понадобится собственный release-ключ).
+
+**Веб-версия:** сборка в `docs/` (HTML5, без потоков — работает на обычном статическом хостинге).
 Чтобы играть с телефона:
 
 1. В настройках репозитория: Settings → Pages → Source: `Deploy from a branch`, ветка `main`, папка `/docs`.
