@@ -8,6 +8,8 @@ var rotate_overlay: CanvasLayer = null
 
 func _ready() -> void:
 	_build_rotate_overlay()
+	_fit_aspect()
+	get_window().size_changed.connect(_fit_aspect)
 	var args := OS.get_cmdline_user_args()
 	if "--selftest" in args:
 		_run_selftest()
@@ -49,6 +51,21 @@ func _build_rotate_overlay() -> void:
 	var hint := UiKit.label("Игра рассчитана на горизонтальный режим", 32, UiKit.C_TEXT)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(hint)
+
+
+func _fit_aspect() -> void:
+	## On screens far from 16:9 (phones in landscape) stretching distorts the
+	## UI, so keep the aspect ratio and letterbox instead. On desktop-sized
+	## deviations a small stretch is preferable to black bars.
+	var ws := get_window().size
+	if ws.y <= 0:
+		return
+	var aspect := float(ws.x) / float(ws.y)
+	var target := 16.0 / 9.0
+	if absf(aspect - target) / target > 0.08:
+		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	else:
+		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 
 
 func _process(_delta: float) -> void:

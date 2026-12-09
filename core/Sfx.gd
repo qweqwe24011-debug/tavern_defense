@@ -149,7 +149,7 @@ func _add_kick(buf: PackedFloat32Array, start_s: float) -> void:
 		buf[idx] += sin(phase * TAU) * 0.55 * exp(-t * 20.0)
 
 
-func _add_snare(buf: PackedFloat32Array, start_s: float) -> void:
+func _add_snare(buf: PackedFloat32Array, start_s: float, amp: float = 1.0) -> void:
 	var start := int(start_s * RATE)
 	var count := int(0.14 * RATE)
 	var rng := RandomNumberGenerator.new()
@@ -159,10 +159,10 @@ func _add_snare(buf: PackedFloat32Array, start_s: float) -> void:
 		if idx < 0 or idx >= buf.size():
 			continue
 		var t := float(i) / RATE
-		buf[idx] += rng.randf_range(-1.0, 1.0) * 0.22 * exp(-t * 26.0)
+		buf[idx] += rng.randf_range(-1.0, 1.0) * 0.22 * amp * exp(-t * 26.0)
 
 
-func _add_hat(buf: PackedFloat32Array, start_s: float) -> void:
+func _add_hat(buf: PackedFloat32Array, start_s: float, amp: float = 1.0) -> void:
 	var start := int(start_s * RATE)
 	var count := int(0.035 * RATE)
 	var rng := RandomNumberGenerator.new()
@@ -172,12 +172,12 @@ func _add_hat(buf: PackedFloat32Array, start_s: float) -> void:
 		if idx < 0 or idx >= buf.size():
 			continue
 		var t := float(i) / RATE
-		buf[idx] += rng.randf_range(-1.0, 1.0) * 0.07 * exp(-t * 70.0)
+		buf[idx] += rng.randf_range(-1.0, 1.0) * 0.07 * amp * exp(-t * 70.0)
 
 
 func _make_music(track: String) -> AudioStreamWAV:
 	var battle := track == "battle"
-	var bpm := 138.0 if battle else 92.0
+	var bpm := 132.0 if battle else 96.0
 	var beat := 60.0 / bpm
 	var bars := 8
 	var total := float(bars) * 4.0 * beat
@@ -185,50 +185,97 @@ func _make_music(track: String) -> AudioStreamWAV:
 	var buf := PackedFloat32Array()
 	buf.resize(n)
 
-	var roots := [45, 41, 48, 43]           # A2 F2 C3 G2
-	var chords := [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]
-	var scale := [57, 60, 62, 64, 67, 69, 72, 74]
-	var motif := [0, 2, 4, 3, 2, 4, 5, 4, 0, 2, 4, 6, 5, 4, 2, 1]
+	var roots: Array
+	var chords: Array
+	var scale: Array
+	var motif_a: Array
+	var motif_b: Array
+	if battle:
+		roots = [38, 46, 41, 45, 38, 46, 48, 45]
+		chords = [[50, 53, 57], [46, 50, 53], [41, 45, 48], [45, 49, 52]]
+		scale = [62, 64, 65, 67, 69, 70, 72, 74]
+		motif_a = [0, 3, 4, 2, 3, 1, 2, 0, 0, 3, 4, 5, 4, 3, 2, 1]
+		motif_b = [5, 4, 3, 4, 5, 6, 7, 5, 4, 3, 2, 3, 4, 2, 1, 0]
+	else:
+		roots = [45, 41, 48, 43, 45, 41, 43, 40]
+		chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]]
+		scale = [57, 59, 60, 62, 64, 65, 67, 69]
+		motif_a = [0, 2, 4, 3, 2, 0, 1, -1, 0, 2, 4, 6, 5, 4, 2, 1]
+		motif_b = [4, 5, 6, 4, 5, -1, 4, 2, 1, 2, 3, 4, 2, 1, 0, -1]
+
 	var eighth := beat * 0.5
+	var swing := eighth * 0.16
 
 	for bar in bars:
-		var chord_idx := bar % 4
-		var root: int = roots[chord_idx]
-		var chord: Array = chords[chord_idx]
+		var chord: Array = chords[bar % chords.size()]
+		var root: int = roots[bar]
 		var bar_t := float(bar) * 4.0 * beat
-		# bass on every beat
+		# bass line: root, fifth, octave, walking approach
+		var bass_notes := [root - 12, root - 5, root - 12, root - 2]
 		for b in 4:
-			_add_note(buf, bar_t + b * beat, beat * 0.85, _freq(root - 12), 0.19, "triangle", 3.0)
-		# arpeggio on eighths
-		for e in 8:
-			var tone_midi: int = chord[e % chord.size()] + 12
-			_add_note(buf, bar_t + e * eighth, eighth * 0.7, _freq(tone_midi), 0.045, "pulse", 9.0)
-		# lead motif
-		for e in 8:
-			var step := bar * 8 + e
-			var idx: int = motif[step % motif.size()]
-			var octave := 12 if (step / 16) % 2 == 1 else 0
-			var midi: int = scale[idx] + octave
-			_add_note(buf, bar_t + e * eighth, eighth * 0.85, _freq(midi), 0.10 if battle else 0.085, "square", 6.0)
-		# pad chord once per bar
+			_add_note(buf, bar_t + float(b) * beat, beat * 0.92, _freq(bass_notes[b]), 0.20 if battle else 0.16, "triangle", 3.2)
+		# sustained chord pad
 		for tone_midi in chord:
-			_add_note(buf, bar_t, beat * 3.8, _freq(tone_midi), 0.028, "triangle", 1.2)
-		# drums
-		for b in 4:
-			if battle:
-				if b % 2 == 0:
-					_add_kick(buf, bar_t + b * beat)
+			_add_note(buf, bar_t, beat * 3.9, _freq(tone_midi), 0.032 if battle else 0.036, "triangle", 0.9)
+		# arpeggio
+		var arp_steps := 16 if battle else 8
+		var arp_len := 4.0 * beat / float(arp_steps)
+		for a in arp_steps:
+			var tone: int = chord[a % chord.size()] + 12
+			var at_arp := bar_t + float(a) * arp_len
+			if a % 2 == 1:
+				at_arp += swing
+			_add_note(buf, at_arp, arp_len * 0.55, _freq(tone), 0.030, "pulse", 11.0)
+		# lead melody (A and B phrases)
+		var motif: Array = motif_a if bar < 4 else motif_b
+		for e in 8:
+			var deg: int = motif[((bar % 2) * 8 + e) % motif.size()]
+			if deg < 0:
+				continue
+			var midi: int = scale[deg % scale.size()]
+			if battle and bar >= 4:
+				midi += 12
+			elif not battle and bar >= 6:
+				midi += 12
+			var at_lead := bar_t + float(e) * eighth
+			if e % 2 == 1:
+				at_lead += swing
+			_add_note(buf, at_lead, eighth * 0.9, _freq(midi), 0.10 if battle else 0.088, "square" if battle else "pulse", 6.0)
+		# bell accent at the end of every 4-bar phrase
+		if bar % 4 == 3:
+			_add_note(buf, bar_t + beat * 3.5, beat * 0.6, _freq(scale[7] + 12), 0.055, "sine", 4.0)
+		# percussion
+		if battle:
+			for b in 4:
+				_add_kick(buf, bar_t + float(b) * beat)
+				if b % 2 == 1:
+					_add_snare(buf, bar_t + float(b) * beat)
 				else:
-					_add_snare(buf, bar_t + b * beat)
-			else:
-				if b == 0:
-					_add_kick(buf, bar_t + b * beat)
-		var hats := 8 if battle else 4
-		for h in hats:
-			_add_hat(buf, bar_t + h * (4.0 * beat / hats))
+					_add_snare(buf, bar_t + float(b) * beat + beat * 0.75, 0.45)
+			for h in 8:
+				_add_hat(buf, bar_t + float(h) * eighth, 0.8 if h % 2 == 0 else 1.15)
+			if bar % 4 == 3:
+				_add_kick(buf, bar_t + beat * 3.5)
+				_add_kick(buf, bar_t + beat * 3.75)
+		else:
+			_add_kick(buf, bar_t)
+			_add_kick(buf, bar_t + beat * 2.0)
+			_add_snare(buf, bar_t + beat)
+			_add_snare(buf, bar_t + beat * 3.0)
+			for h in 4:
+				_add_hat(buf, bar_t + float(h) * beat, 0.7)
 
+	_add_echo(buf, beat * 0.75, 0.18)
 	_normalize(buf, 0.72)
 	return _to_wav(buf, true)
+
+
+func _add_echo(buf: PackedFloat32Array, delay_s: float, mix: float) -> void:
+	var d := int(delay_s * RATE)
+	if d <= 0 or d >= buf.size():
+		return
+	for i in range(d, buf.size()):
+		buf[i] += buf[i - d] * mix
 
 
 # ---------------------------------------------------------------- sfx
