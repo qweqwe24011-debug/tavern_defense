@@ -118,15 +118,15 @@ func _draw() -> void:
 	var top_left := -size * 0.5 + bob_off
 	draw_rect(Rect2(Vector2(-size.x * 0.38, size.y * 0.34), Vector2(size.x * 0.76, 8)), Color(0, 0, 0, 0.25))
 	draw_texture_rect(tex, Rect2(top_left, size), false)
-	var w := maxf(34.0, size.x * 0.8)
-	var y := top_left.y - 12.0
-	draw_rect(Rect2(Vector2(-w * 0.5 - 2.0, y - 2.0), Vector2(w + 4.0, 10.0)), Color(0.06, 0.04, 0.08, 0.9))
+	var w := maxf(48.0, size.x * 0.8)
+	var y := top_left.y - 16.0
+	draw_rect(Rect2(Vector2(-w * 0.5 - 2.0, y - 2.0), Vector2(w + 4.0, 13.0)), Color(0.06, 0.04, 0.08, 0.9))
 	var ratio := clampf(hp / max_hp, 0.0, 1.0)
 	var col := Color(0.35, 0.85, 0.3)
 	if ratio <= 0.5:
 		col = Color(0.95, 0.75, 0.2)
 	if ratio <= 0.25:
 		col = Color(0.9, 0.25, 0.2)
-	draw_rect(Rect2(Vector2(-w * 0.5, y), Vector2(w * ratio, 6.0)), col)
+	draw_rect(Rect2(Vector2(-w * 0.5, y), Vector2(w * ratio, 9.0)), col)
 	if boss:
 		draw_rect(Rect2(Vector2(-w * 0.5 - 2.0, y - 2.0), Vector2(w + 4.0, 10.0)), Color(1.0, 0.8, 0.3, 0.35))

@@ -76,13 +76,13 @@ func _draw() -> void:
 	var tex := PixelArt.get_texture(type_id)
 	if tex == null:
 		return
-	var size := Vector2(tex.get_size()) * 4
-	draw_rect(Rect2(Vector2(-30, 20), Vector2(60, 10)), Color(0, 0, 0, 0.25))
-	draw_texture_rect(tex, Rect2(-size * 0.5 + Vector2(0, 4), size), false)
+	var size := Vector2(tex.get_size()) * 6
+	draw_rect(Rect2(Vector2(-45, 30), Vector2(90, 14)), Color(0, 0, 0, 0.25))
+	draw_texture_rect(tex, Rect2(-size * 0.5 + Vector2(0, 6), size), false)
 	for i in level:
-		draw_rect(Rect2(Vector2(-12.0 + i * 10.0, 27.0), Vector2(6, 6)), Color(1.0, 0.8, 0.3))
+		draw_rect(Rect2(Vector2(-18.0 + i * 15.0, 41.0), Vector2(10, 10)), Color(1.0, 0.8, 0.3))
 	if aura_mult > 1.0 and data["kind"] != "aura":
-		draw_rect(Rect2(Vector2(12, 24), Vector2(6, 6)), Color(0.6, 1.0, 0.9))
+		draw_rect(Rect2(Vector2(18, 37), Vector2(10, 10)), Color(0.6, 1.0, 0.9))
 	if selected:
 		draw_circle(Vector2.ZERO, get_range(), Color(1.0, 1.0, 1.0, 0.06))
 		draw_arc(Vector2.ZERO, get_range(), 0.0, TAU, 72, Color(1.0, 1.0, 1.0, 0.4), 2.0)

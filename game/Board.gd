@@ -90,15 +90,15 @@ func _build_decorations() -> void:
 				kind = "mushroom"
 			elif h < 0.30:
 				kind = "flower"
-			var ox := 10.0 + PixelArt.hash01(c, r, 31) * 44.0
-			var oy := 10.0 + PixelArt.hash01(c, r, 37) * 36.0
+			var ox := 12.0 + PixelArt.hash01(c, r, 31) * (GameData.CELL_W - 30)
+			var oy := 12.0 + PixelArt.hash01(c, r, 37) * (GameData.CELL_H - 30)
 			decorations.append({"cell": cell, "sprite": kind, "scale": scale, "offset": Vector2(ox, oy)})
 			# occasional second small detail so the grass does not look bare
 			if PixelArt.hash01(c, r, 41) < 0.18:
 				var extra := "flower" if PixelArt.hash01(c, r, 43) < 0.5 else "mushroom"
 				decorations.append({
 					"cell": cell, "sprite": extra, "scale": 2,
-					"offset": Vector2(6.0 + PixelArt.hash01(c, r, 45) * 52.0, 20.0 + PixelArt.hash01(c, r, 47) * 26.0),
+					"offset": Vector2(8.0 + PixelArt.hash01(c, r, 45) * (GameData.CELL_W - 20), 20.0 + PixelArt.hash01(c, r, 47) * (GameData.CELL_H - 30)),
 				})
 
 
@@ -175,7 +175,7 @@ func _draw() -> void:
 
 	# dark outline around the road so the path never blends into the ground
 	var edge := Color(0.03, 0.02, 0.01, 0.55)
-	var ew := 4.0
+	var ew := 5.0
 	for cell in road_cells:
 		var c: Vector2i = cell
 		var pos := Vector2(c.x * GameData.CELL_W, c.y * GameData.CELL_H) + GameData.BOARD_OFFSET
@@ -193,15 +193,15 @@ func _draw() -> void:
 		PixelArt.draw_sprite(self, d["sprite"], center, int(d["scale"]))
 
 	# cave entrance at the start of the path
-	PixelArt.draw_sprite(self, "cave", path_points[0] - Vector2(0, 6), 4)
+	PixelArt.draw_sprite(self, "cave", path_points[0] - Vector2(0, 6), 6)
 	# the tavern we are defending at the end of the path
-	PixelArt.draw_sprite(self, "tavern", path_points[path_points.size() - 1] - Vector2(0, 8), 4)
+	PixelArt.draw_sprite(self, "tavern", path_points[path_points.size() - 1] - Vector2(0, 8), 6)
 	# accent torches near the tavern
 	var tp := path_points[path_points.size() - 1]
 	for side in [-1, 1]:
-		var flame := tp + Vector2(side * 40.0, -10.0)
-		draw_rect(Rect2(flame - Vector2(3, 6), Vector2(6, 12)), _accent)
-		draw_rect(Rect2(flame - Vector2(2, 4), Vector2(4, 6)), Color(1, 0.95, 0.6))
+		var flame := tp + Vector2(side * GameData.CELL_W * 0.6, -10.0)
+		draw_rect(Rect2(flame - Vector2(4, 9), Vector2(8, 18)), _accent)
+		draw_rect(Rect2(flame - Vector2(3, 6), Vector2(6, 9)), Color(1, 0.95, 0.6))
 
 	if highlight_build:
 		_draw_build_highlight()

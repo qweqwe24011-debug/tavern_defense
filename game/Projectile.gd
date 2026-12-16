@@ -142,28 +142,28 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, dir.angle(), Vector2.ONE)
 	match kind:
 		"arrow":
-			draw_rect(Rect2(Vector2(-7, -2), Vector2(14, 4)), color)
-			draw_rect(Rect2(Vector2(5, -3), Vector2(4, 6)), Color(1, 1, 1, 0.8))
+			draw_rect(Rect2(Vector2(-10, -3), Vector2(20, 6)), color)
+			draw_rect(Rect2(Vector2(7, -4), Vector2(6, 8)), Color(1, 1, 1, 0.8))
 		"shell":
-			draw_circle(Vector2.ZERO, 7.0, color)
-			draw_circle(Vector2.ZERO, 4.0, Color(1, 0.9, 0.6))
+			draw_circle(Vector2.ZERO, 10.0, color)
+			draw_circle(Vector2.ZERO, 6.0, Color(1, 0.9, 0.6))
 		"frost":
-			draw_colored_polygon(PackedVector2Array([Vector2(0, -8), Vector2(6, 0), Vector2(0, 8), Vector2(-6, 0)]), color)
+			draw_colored_polygon(PackedVector2Array([Vector2(0, -12), Vector2(9, 0), Vector2(0, 12), Vector2(-9, 0)]), color)
 		"magic":
-			draw_circle(Vector2.ZERO, 7.0, Color(color.r, color.g, color.b, 0.35))
-			draw_circle(Vector2.ZERO, 4.0, color)
+			draw_circle(Vector2.ZERO, 10.0, Color(color.r, color.g, color.b, 0.35))
+			draw_circle(Vector2.ZERO, 6.0, color)
 		"poison":
-			draw_circle(Vector2.ZERO, 6.0, Color(color.r, color.g, color.b, 0.4))
-			draw_circle(Vector2.ZERO, 3.5, color)
+			draw_circle(Vector2.ZERO, 8.0, Color(color.r, color.g, color.b, 0.4))
+			draw_circle(Vector2.ZERO, 7.0, color)
 		"chain":
-			draw_rect(Rect2(Vector2(-8, -2), Vector2(16, 4)), color)
-			draw_rect(Rect2(Vector2(-2, -6), Vector2(4, 12)), color)
+			draw_rect(Rect2(Vector2(-11, -3), Vector2(22, 6)), color)
+			draw_rect(Rect2(Vector2(-3, -9), Vector2(6, 18)), color)
 		"flame":
-			draw_circle(Vector2.ZERO, 8.0, Color(color.r, color.g, color.b, 0.3))
-			draw_colored_polygon(PackedVector2Array([Vector2(0, -8), Vector2(6, 2), Vector2(0, 8), Vector2(-6, 2)]), color)
+			draw_circle(Vector2.ZERO, 12.0, Color(color.r, color.g, color.b, 0.3))
+			draw_colored_polygon(PackedVector2Array([Vector2(0, -12), Vector2(9, 3), Vector2(0, 12), Vector2(-9, 3)]), color)
 		"holy":
-			draw_circle(Vector2.ZERO, 8.0, Color(color.r, color.g, color.b, 0.3))
-			draw_rect(Rect2(Vector2(-2, -8), Vector2(4, 16)), color)
-			draw_rect(Rect2(Vector2(-8, -2), Vector2(16, 4)), color)
+			draw_circle(Vector2.ZERO, 12.0, Color(color.r, color.g, color.b, 0.3))
+			draw_rect(Rect2(Vector2(-3, -12), Vector2(6, 24)), color)
+			draw_rect(Rect2(Vector2(-12, -3), Vector2(24, 6)), color)
 		_:
-			draw_circle(Vector2.ZERO, 5.0, color)
+			draw_circle(Vector2.ZERO, 7.0, color)

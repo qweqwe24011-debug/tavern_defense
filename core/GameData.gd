@@ -1,10 +1,10 @@
 extends Node
 ## GameData - all balance numbers, tower/enemy rosters, level generation and wave formulas.
 
-const CELL_W := 64
-const CELL_H := 54
-const GRID_W := 30
-const GRID_H := 15
+const CELL_W := 96
+const CELL_H := 81
+const GRID_W := 20
+const GRID_H := 10
 ## Board is 30x15 cells = 1920x810 px (fills the window width), placed just
 ## below the top bar, leaving a clear strip at the bottom for the UI.
 const BOARD_OFFSET := Vector2(0, 96)
@@ -12,21 +12,21 @@ const MAX_TOWER_LEVEL := 3
 const LEVEL_COUNT := 40
 
 const ENEMIES := {
-	"goblin": {"name": "Гоблин", "hp": 44.0, "speed": 96.0, "armor": 0.0, "gold": 6, "lives": 1, "radius": 18.0, "sprite": "goblin", "scale": 3},
-	"orc": {"name": "Орк", "hp": 150.0, "speed": 56.0, "armor": 6.0, "gold": 13, "lives": 2, "radius": 22.0, "sprite": "orc", "scale": 3},
-	"slime": {"name": "Слизень", "hp": 92.0, "speed": 70.0, "armor": 0.0, "gold": 9, "lives": 1, "radius": 20.0, "sprite": "slime", "scale": 3},
-	"mini": {"name": "Малый слизень", "hp": 38.0, "speed": 88.0, "armor": 0.0, "gold": 2, "lives": 1, "radius": 14.0, "sprite": "slime", "scale": 2},
-	"wolf": {"name": "Волк", "hp": 64.0, "speed": 128.0, "armor": 0.0, "gold": 8, "lives": 1, "radius": 18.0, "sprite": "wolf", "scale": 3},
-	"skeleton": {"name": "Скелет", "hp": 120.0, "speed": 66.0, "armor": 3.0, "gold": 11, "lives": 1, "radius": 19.0, "sprite": "skeleton", "scale": 3},
-	"bat": {"name": "Летучая мышь", "hp": 76.0, "speed": 118.0, "armor": 0.0, "gold": 9, "lives": 1, "radius": 16.0, "sprite": "bat", "scale": 3},
-	"troll": {"name": "Тролль", "hp": 340.0, "speed": 44.0, "armor": 8.0, "gold": 22, "lives": 2, "radius": 24.0, "sprite": "troll", "scale": 3},
-	"shaman": {"name": "Шаман", "hp": 190.0, "speed": 60.0, "armor": 4.0, "gold": 18, "lives": 1, "radius": 20.0, "sprite": "shaman", "scale": 3},
-	"knight": {"name": "Тёмный рыцарь", "hp": 430.0, "speed": 40.0, "armor": 16.0, "gold": 30, "lives": 3, "radius": 22.0, "sprite": "knight", "scale": 3},
-	"ogre": {"name": "Огр", "hp": 1300.0, "speed": 42.0, "armor": 12.0, "gold": 90, "lives": 5, "radius": 30.0, "sprite": "ogre", "scale": 4},
-	"boss_ogre": {"name": "Огр-вождь", "hp": 950.0, "speed": 36.0, "armor": 14.0, "gold": 220, "lives": 6, "radius": 32.0, "sprite": "ogre", "scale": 5, "boss": true},
-	"boss_dragon": {"name": "Дракон", "hp": 1700.0, "speed": 34.0, "armor": 18.0, "gold": 360, "lives": 7, "radius": 32.0, "sprite": "dragon", "scale": 4, "boss": true},
-	"boss_lich": {"name": "Лич", "hp": 2600.0, "speed": 30.0, "armor": 24.0, "gold": 520, "lives": 8, "radius": 32.0, "sprite": "lich", "scale": 4, "boss": true},
-	"boss_demon": {"name": "Демон", "hp": 3800.0, "speed": 28.0, "armor": 30.0, "gold": 800, "lives": 10, "radius": 34.0, "sprite": "demon", "scale": 4, "boss": true},
+	"goblin": {"name": "Гоблин", "hp": 44.0, "speed": 96.0, "armor": 0.0, "gold": 6, "lives": 1, "radius": 18.0, "sprite": "goblin", "scale": 5},
+	"orc": {"name": "Орк", "hp": 150.0, "speed": 56.0, "armor": 6.0, "gold": 13, "lives": 2, "radius": 22.0, "sprite": "orc", "scale": 5},
+	"slime": {"name": "Слизень", "hp": 92.0, "speed": 70.0, "armor": 0.0, "gold": 9, "lives": 1, "radius": 20.0, "sprite": "slime", "scale": 5},
+	"mini": {"name": "Малый слизень", "hp": 38.0, "speed": 88.0, "armor": 0.0, "gold": 2, "lives": 1, "radius": 14.0, "sprite": "slime", "scale": 3},
+	"wolf": {"name": "Волк", "hp": 64.0, "speed": 128.0, "armor": 0.0, "gold": 8, "lives": 1, "radius": 18.0, "sprite": "wolf", "scale": 5},
+	"skeleton": {"name": "Скелет", "hp": 120.0, "speed": 66.0, "armor": 3.0, "gold": 11, "lives": 1, "radius": 19.0, "sprite": "skeleton", "scale": 5},
+	"bat": {"name": "Летучая мышь", "hp": 76.0, "speed": 118.0, "armor": 0.0, "gold": 9, "lives": 1, "radius": 16.0, "sprite": "bat", "scale": 4},
+	"troll": {"name": "Тролль", "hp": 340.0, "speed": 44.0, "armor": 8.0, "gold": 22, "lives": 2, "radius": 24.0, "sprite": "troll", "scale": 5},
+	"shaman": {"name": "Шаман", "hp": 190.0, "speed": 60.0, "armor": 4.0, "gold": 18, "lives": 1, "radius": 20.0, "sprite": "shaman", "scale": 5},
+	"knight": {"name": "Тёмный рыцарь", "hp": 430.0, "speed": 40.0, "armor": 16.0, "gold": 30, "lives": 3, "radius": 22.0, "sprite": "knight", "scale": 5},
+	"ogre": {"name": "Огр", "hp": 1300.0, "speed": 42.0, "armor": 12.0, "gold": 90, "lives": 5, "radius": 30.0, "sprite": "ogre", "scale": 6},
+	"boss_ogre": {"name": "Огр-вождь", "hp": 950.0, "speed": 36.0, "armor": 14.0, "gold": 220, "lives": 6, "radius": 32.0, "sprite": "ogre", "scale": 7, "boss": true},
+	"boss_dragon": {"name": "Дракон", "hp": 1700.0, "speed": 34.0, "armor": 18.0, "gold": 360, "lives": 7, "radius": 32.0, "sprite": "dragon", "scale": 6, "boss": true},
+	"boss_lich": {"name": "Лич", "hp": 2600.0, "speed": 30.0, "armor": 24.0, "gold": 520, "lives": 8, "radius": 32.0, "sprite": "lich", "scale": 6, "boss": true},
+	"boss_demon": {"name": "Демон", "hp": 3800.0, "speed": 28.0, "armor": 30.0, "gold": 800, "lives": 10, "radius": 34.0, "sprite": "demon", "scale": 6, "boss": true},
 }
 
 const BOSS_IDS := ["boss_ogre", "boss_dragon", "boss_lich", "boss_demon"]
@@ -34,16 +34,16 @@ const BOSS_IDS := ["boss_ogre", "boss_dragon", "boss_lich", "boss_demon"]
 ## TOWERS - damage_type: 0 = physical (armor applies), 1 = magic (armor ignored).
 ## "unlock" is the campaign level that unlocks the tower (first three are free).
 const TOWERS := [
-	{"id": "archer", "name": "Лучник", "cost": 70, "kind": "attack", "damage": 13.0, "range": 230.0, "rate": 1.15, "damage_type": 0, "projectile": "arrow", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 1, "desc": "Быстрые стрелы по одной цели."},
-	{"id": "cannon", "name": "Пушка", "cost": 115, "kind": "attack", "damage": 32.0, "range": 205.0, "rate": 0.55, "damage_type": 0, "projectile": "shell", "splash": 72.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 1, "desc": "Урон по площади, медленный залп."},
-	{"id": "frost", "name": "Ледяная", "cost": 90, "kind": "attack", "damage": 7.0, "range": 190.0, "rate": 0.95, "damage_type": 1, "projectile": "frost", "splash": 0.0, "slow": 0.45, "slow_time": 1.8, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 1, "desc": "Замедляет врагов на 45%."},
-	{"id": "mage", "name": "Маг", "cost": 135, "kind": "attack", "damage": 28.0, "range": 250.0, "rate": 0.7, "damage_type": 1, "projectile": "magic", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 4, "desc": "Магия игнорирует броню."},
-	{"id": "tavern", "name": "Таверна", "cost": 105, "kind": "aura", "damage": 0.0, "range": 270.0, "rate": 0.0, "damage_type": 0, "projectile": "", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 6, "desc": "Ускоряет башни рядом и даёт золото."},
-	{"id": "ballista", "name": "Баллиста", "cost": 160, "kind": "attack", "damage": 60.0, "range": 300.0, "rate": 0.45, "damage_type": 0, "projectile": "arrow", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 9, "desc": "Дальний мощный выстрел."},
-	{"id": "poison", "name": "Алхимик", "cost": 150, "kind": "attack", "damage": 10.0, "range": 220.0, "rate": 0.8, "damage_type": 1, "projectile": "poison", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 12.0, "dot_time": 3.0, "chain": 0, "unlock": 13, "desc": "Яд наносит урон со временем."},
-	{"id": "lightning", "name": "Гром", "cost": 175, "kind": "attack", "damage": 22.0, "range": 240.0, "rate": 0.65, "damage_type": 1, "projectile": "chain", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 3, "unlock": 18, "desc": "Молния бьёт по цепочке врагов."},
-	{"id": "flame", "name": "Огонь", "cost": 190, "kind": "attack", "damage": 25.0, "range": 210.0, "rate": 0.7, "damage_type": 1, "projectile": "flame", "splash": 60.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 9.0, "dot_time": 2.5, "chain": 0, "unlock": 24, "desc": "Пламя: площадь и поджог."},
-	{"id": "holy", "name": "Часовня", "cost": 220, "kind": "attack", "damage": 45.0, "range": 260.0, "rate": 0.6, "damage_type": 1, "projectile": "holy", "splash": 0.0, "slow": 0.3, "slow_time": 1.5, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 30, "desc": "Святой урон и замедление."},
+	{"id": "archer", "name": "Лучник", "cost": 70, "kind": "attack", "damage": 13.0, "range": 345.0, "rate": 1.15, "damage_type": 0, "projectile": "arrow", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 1, "desc": "Быстрые стрелы по одной цели."},
+	{"id": "cannon", "name": "Пушка", "cost": 115, "kind": "attack", "damage": 32.0, "range": 308.0, "rate": 0.55, "damage_type": 0, "projectile": "shell", "splash": 108.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 1, "desc": "Урон по площади, медленный залп."},
+	{"id": "frost", "name": "Ледяная", "cost": 90, "kind": "attack", "damage": 7.0, "range": 285.0, "rate": 0.95, "damage_type": 1, "projectile": "frost", "splash": 0.0, "slow": 0.45, "slow_time": 1.8, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 1, "desc": "Замедляет врагов на 45%."},
+	{"id": "mage", "name": "Маг", "cost": 135, "kind": "attack", "damage": 28.0, "range": 375.0, "rate": 0.7, "damage_type": 1, "projectile": "magic", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 4, "desc": "Магия игнорирует броню."},
+	{"id": "tavern", "name": "Таверна", "cost": 105, "kind": "aura", "damage": 0.0, "range": 405.0, "rate": 0.0, "damage_type": 0, "projectile": "", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 6, "desc": "Ускоряет башни рядом и даёт золото."},
+	{"id": "ballista", "name": "Баллиста", "cost": 160, "kind": "attack", "damage": 60.0, "range": 450.0, "rate": 0.45, "damage_type": 0, "projectile": "arrow", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 9, "desc": "Дальний мощный выстрел."},
+	{"id": "poison", "name": "Алхимик", "cost": 150, "kind": "attack", "damage": 10.0, "range": 330.0, "rate": 0.8, "damage_type": 1, "projectile": "poison", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 12.0, "dot_time": 3.0, "chain": 0, "unlock": 13, "desc": "Яд наносит урон со временем."},
+	{"id": "lightning", "name": "Гром", "cost": 175, "kind": "attack", "damage": 22.0, "range": 360.0, "rate": 0.65, "damage_type": 1, "projectile": "chain", "splash": 0.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 0.0, "dot_time": 0.0, "chain": 3, "unlock": 18, "desc": "Молния бьёт по цепочке врагов."},
+	{"id": "flame", "name": "Огонь", "cost": 190, "kind": "attack", "damage": 25.0, "range": 315.0, "rate": 0.7, "damage_type": 1, "projectile": "flame", "splash": 90.0, "slow": 0.0, "slow_time": 0.0, "dot_dps": 9.0, "dot_time": 2.5, "chain": 0, "unlock": 24, "desc": "Пламя: площадь и поджог."},
+	{"id": "holy", "name": "Часовня", "cost": 220, "kind": "attack", "damage": 45.0, "range": 390.0, "rate": 0.6, "damage_type": 1, "projectile": "holy", "splash": 0.0, "slow": 0.3, "slow_time": 1.5, "dot_dps": 0.0, "dot_time": 0.0, "chain": 0, "unlock": 30, "desc": "Святой урон и замедление."},
 ]
 
 var LEVELS: Array = []
