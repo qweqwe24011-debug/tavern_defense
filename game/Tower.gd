@@ -73,12 +73,26 @@ func upgrade() -> bool:
 
 
 func _draw() -> void:
+	var over := PixelArt.get_override_texture(type_id)
+	if over != null:
+		var tex_size := Vector2(over.get_size())
+		var k := 78.0 / tex_size.y
+		var osize := tex_size * k
+		PixelArt.draw_shadow(self, Vector2(0, 37), 45.0, 8.0)
+		draw_texture_rect(over, Rect2(-osize * 0.5 + Vector2(0, 8), osize), false)
+		_draw_marks()
+		return
 	var tex := PixelArt.get_texture(type_id)
 	if tex == null:
 		return
-	var size := Vector2(tex.get_size()) * 6
+	var sprite_scale := maxi(1, int(min(80.0 / float(tex.get_width()), 80.0 / float(tex.get_height()))))
+	var size := Vector2(tex.get_size()) * sprite_scale
 	PixelArt.draw_shadow(self, Vector2(0, 37), 45.0, 8.0)
 	draw_texture_rect(tex, Rect2(-size * 0.5 + Vector2(0, 6), size), false)
+	_draw_marks()
+
+
+func _draw_marks() -> void:
 	for i in level:
 		draw_rect(Rect2(Vector2(-18.0 + i * 15.0, 41.0), Vector2(10, 10)), Color(1.0, 0.8, 0.3))
 	if aura_mult > 1.0 and data["kind"] != "aura":

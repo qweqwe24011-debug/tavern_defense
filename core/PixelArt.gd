@@ -202,18 +202,28 @@ const SPRITES := {
 	],
 	# ---------------------------------------------------------------- towers
 	"archer": [
-		"....kkkk....",
-		"...kbbbbk...",
-		"..kbbbbbbk..",
-		".kbbbbbbbbk.",
-		".kkkkkkkkkk.",
-		"..kbwwwwbk..",
-		"..kbwyywbk..",
-		"..kbwwwwbk..",
-		"..kbbbbbbk..",
-		".kbbbbbbbbk.",
-		".kbBBBBBBbk.",
-		".kkkkkkkkkk.",
+		"........kkkk........",
+		".......kggggk.......",
+		"......kggggggk......",
+		".....kggggggggk.....",
+		"....kggggggggggk....",
+		"....kGggggggggGk....",
+		"..kkkkkkkkkkkkkkkk..",
+		"..kbbbbbbbbbbbbbbk..",
+		"..kbBbbbbbbbbbbBbk..",
+		"..kbbkkbbbbbbkkbbk..",
+		"..kbkwwkbbbbkwwkbk..",
+		"..kbkwwkbbbbkwwkbk..",
+		"..kbbkkbbbbbbkkbbk..",
+		"..kbbbbbbbbbbbbbbk..",
+		"..kbbbbbbkykbbbbbk..",
+		"..kbbbbkyyyykbbbbk..",
+		"..kbbbbbbkykbbbbbk..",
+		"..kbbbbbbbbbbbbbbk..",
+		"..kkkkkkkkkkkkkkkk..",
+		"..kssssssssssssssk..",
+		"..kSssSssSssSssSsk..",
+		"..kkkkkkkkkkkkkkkk..",
 	],
 	"cannon": [
 		"....kkkk....",
@@ -469,6 +479,18 @@ static var _cache: Dictionary = {}
 
 static func color(hex: String) -> Color:
 	return Color(hex)
+
+
+static var _override_cache: Dictionary = {}
+
+
+static func get_override_texture(sprite_name: String) -> Texture2D:
+	if _override_cache.has(sprite_name):
+		return _override_cache[sprite_name]
+	var path := "res://art/%s.png" % sprite_name
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_override_cache[sprite_name] = tex
+	return tex
 
 
 static func get_texture(sprite_name: String) -> ImageTexture:

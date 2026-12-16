@@ -103,7 +103,8 @@ func _build_shop() -> void:
 	for i in GameData.TOWERS.size():
 		var t: Dictionary = GameData.TOWERS[i]
 		var b := UiKit.button("", 19, Vector2(272, 66))
-		b.icon = PixelArt.get_texture(t["id"])
+		var icon_tex := PixelArt.get_override_texture(t["id"])
+		b.icon = icon_tex if icon_tex != null else PixelArt.get_texture(t["id"])
 		b.expand_icon = true
 		b.add_theme_constant_override("icon_max_width", 30)
 		b.tooltip_text = String(t["desc"])
