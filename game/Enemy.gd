@@ -116,7 +116,7 @@ func _draw() -> void:
 	var size := Vector2(tex.get_size()) * s
 	var bob_off := Vector2(0, sin(bob * 9.0) * 2.0)
 	var top_left := -size * 0.5 + bob_off
-	draw_rect(Rect2(Vector2(-size.x * 0.38, size.y * 0.34), Vector2(size.x * 0.76, 8)), Color(0, 0, 0, 0.25))
+	PixelArt.draw_shadow(self, Vector2(0, size.y * 0.38), size.x * 0.38, 6.0)
 	draw_texture_rect(tex, Rect2(top_left, size), false)
 	var w := maxf(48.0, size.x * 0.8)
 	var y := top_left.y - 16.0

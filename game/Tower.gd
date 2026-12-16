@@ -77,7 +77,7 @@ func _draw() -> void:
 	if tex == null:
 		return
 	var size := Vector2(tex.get_size()) * 6
-	draw_rect(Rect2(Vector2(-45, 30), Vector2(90, 14)), Color(0, 0, 0, 0.25))
+	PixelArt.draw_shadow(self, Vector2(0, 37), 45.0, 8.0)
 	draw_texture_rect(tex, Rect2(-size * 0.5 + Vector2(0, 6), size), false)
 	for i in level:
 		draw_rect(Rect2(Vector2(-18.0 + i * 15.0, 41.0), Vector2(10, 10)), Color(1.0, 0.8, 0.3))

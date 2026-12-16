@@ -433,6 +433,23 @@ const SPRITES := {
 		"..kbbbbk..",
 		"...kkkk...",
 	],
+	"bones": [
+		"..kkkk..",
+		".kwwwwk.",
+		"kwwkkwwk",
+		"kwkkkkwk",
+		"kwwkkwwk",
+		".kwwwwk.",
+		"..kkkk..",
+	],
+	"bush": [
+		"..kkkk..",
+		".kglggk.",
+		"kggggggk",
+		"kgglgggk",
+		".kGGGGk.",
+		"..kkkk..",
+	],
 	"statue": [
 		"...kkkk...",
 		"..kssssk..",
@@ -473,7 +490,20 @@ static func get_texture(sprite_name: String) -> ImageTexture:
 			if ch == "." or not PALETTE.has(ch):
 				continue
 			img.set_pixel(x, y, color(PALETTE[ch]))
-	var tex := ImageTexture.create_from_image(img)
+	# cheap volume: lighten top rims, darken bottom rims
+	var shaded := img.duplicate()
+	for y in h:
+		for x in w:
+			var col := img.get_pixel(x, y)
+			if col.a == 0.0:
+				continue
+			var above := img.get_pixel(x, y - 1) if y > 0 else Color(0, 0, 0, 0)
+			var below := img.get_pixel(x, y + 1) if y < h - 1 else Color(0, 0, 0, 0)
+			if above.a == 0.0:
+				shaded.set_pixel(x, y, col.lightened(0.12))
+			elif below.a == 0.0:
+				shaded.set_pixel(x, y, col.darkened(0.16))
+	var tex := ImageTexture.create_from_image(shaded)
 	_cache[sprite_name] = tex
 	return tex
 
@@ -485,6 +515,14 @@ static func draw_sprite(canvas: CanvasItem, sprite_name: String, center: Vector2
 	var size := Vector2(tex.get_size()) * scale
 	canvas.draw_texture_rect(tex, Rect2(center - size * 0.5, size), false)
 	return size
+
+
+static func draw_shadow(canvas: CanvasItem, center: Vector2, rx: float, ry: float, alpha: float = 0.25) -> void:
+	var pts := PackedVector2Array()
+	for i in 18:
+		var a := TAU * float(i) / 18.0
+		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
+	canvas.draw_colored_polygon(pts, Color(0, 0, 0, alpha))
 
 
 static func hash01(x: int, y: int, s: int = 0) -> float:

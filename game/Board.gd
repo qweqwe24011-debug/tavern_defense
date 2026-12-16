@@ -1,6 +1,6 @@
 class_name TDBoard
 extends Node2D
-## Procedural map: grass tiles, cobblestone road, decorations, cave and tavern.
+## Procedural map: layered terrain, cobblestone road, decorations, cave and tavern.
 ## Also owns the path math used by enemies and the build-cell highlight.
 
 var level_index := 0
@@ -74,27 +74,29 @@ func _build_decorations() -> void:
 			if road_cells.has(cell):
 				continue
 			var h := PixelArt.hash01(c, r, 23)
-			if h > 0.34:
+			if h > 0.42:
 				continue
 			var kind := "tree"
 			var scale := 2
 			if h < 0.03:
 				kind = "statue"
-			elif h < 0.07:
+			elif h < 0.08:
 				kind = "barrel"
-			elif h < 0.11:
+			elif h < 0.13:
 				kind = "fence"
-			elif h < 0.18:
+			elif h < 0.20:
+				kind = "bush"
+			elif h < 0.27:
 				kind = "rock"
-			elif h < 0.26:
+			elif h < 0.34:
 				kind = "mushroom"
-			elif h < 0.30:
+			elif h < 0.38:
 				kind = "flower"
 			var ox := 12.0 + PixelArt.hash01(c, r, 31) * (GameData.CELL_W - 30)
 			var oy := 12.0 + PixelArt.hash01(c, r, 37) * (GameData.CELL_H - 30)
 			decorations.append({"cell": cell, "sprite": kind, "scale": scale, "offset": Vector2(ox, oy)})
 			# occasional second small detail so the grass does not look bare
-			if PixelArt.hash01(c, r, 41) < 0.18:
+			if PixelArt.hash01(c, r, 41) < 0.22:
 				var extra := "flower" if PixelArt.hash01(c, r, 43) < 0.5 else "mushroom"
 				decorations.append({
 					"cell": cell, "sprite": extra, "scale": 2,
@@ -147,33 +149,24 @@ func can_place(cell: Vector2i) -> bool:
 
 
 func _draw() -> void:
-	var cell_size := Vector2(GameData.CELL_W, GameData.CELL_H)
+	# 1. layered ground
 	for r in GameData.GRID_H:
 		for c in GameData.GRID_W:
 			var cell := Vector2i(c, r)
-			var pos := Vector2(c * GameData.CELL_W, r * GameData.CELL_H) + GameData.BOARD_OFFSET
-			var rect := Rect2(pos, cell_size)
 			if road_cells.has(cell):
-				draw_rect(rect, _road)
-				for sy in 2:
-					for sx in 2:
-						var v := PixelArt.hash01(c * 2 + sx, r * 2 + sy, 5)
-						var col := _road.lerp(_road2, v * 0.9)
-						var stone := Vector2(GameData.CELL_W * 0.5 - 4.0, GameData.CELL_H * 0.5 - 4.0)
-						draw_rect(Rect2(pos + Vector2(sx * GameData.CELL_W * 0.5 + 2.0, sy * GameData.CELL_H * 0.5 + 2.0), stone), col)
-			else:
-				var v := PixelArt.hash01(c, r, 11)
-				draw_rect(rect, _grass.lerp(_grass2, v))
-				for i in 3:
-					var hx := PixelArt.hash01(c, r, i * 7 + 1)
-					var hy := PixelArt.hash01(c, r, i * 7 + 2)
-					var sp := pos + Vector2(8.0 + hx * float(GameData.CELL_W - 24), 8.0 + hy * float(GameData.CELL_H - 24))
-					var scol := _grass.lightened(0.10) if i % 2 == 0 else _grass.darkened(0.12)
-					draw_rect(Rect2(sp, Vector2(6, 6)), scol)
-				draw_rect(Rect2(pos, Vector2(GameData.CELL_W, 1)), Color(0, 0, 0, 0.05))
-				draw_rect(Rect2(pos, Vector2(1, GameData.CELL_H)), Color(0, 0, 0, 0.05))
+				continue
+			_draw_ground(cell, cell_rect(cell))
 
-	# dark outline around the road so the path never blends into the ground
+	# 2. packed dirt shoulder around the road
+	var shoulder := _road2.lerp(_grass, 0.35).darkened(0.30)
+	for cell in road_cells:
+		draw_rect(cell_rect(cell).grow(7.0), shoulder)
+
+	# 3. cobblestone road
+	for cell in road_cells:
+		_draw_road(cell, cell_rect(cell))
+
+	# 4. dark outline around the road so the path never blends into the ground
 	var edge := Color(0.03, 0.02, 0.01, 0.55)
 	var ew := 5.0
 	for cell in road_cells:
@@ -188,23 +181,94 @@ func _draw() -> void:
 		if not road_cells.has(c + Vector2i(1, 0)):
 			draw_rect(Rect2(pos + Vector2(GameData.CELL_W - ew, 0), Vector2(ew, GameData.CELL_H)), edge)
 
+	# 5. decorations
 	for d in decorations:
 		var center: Vector2 = cell_center(d["cell"]) + (d["offset"] - Vector2(GameData.CELL_W * 0.5, GameData.CELL_H * 0.5))
 		PixelArt.draw_sprite(self, d["sprite"], center, int(d["scale"]))
 
-	# cave entrance at the start of the path
+	# 6. cave entrance at the start of the path and the tavern at its end
 	PixelArt.draw_sprite(self, "cave", path_points[0] - Vector2(0, 6), 6)
-	# the tavern we are defending at the end of the path
 	PixelArt.draw_sprite(self, "tavern", path_points[path_points.size() - 1] - Vector2(0, 8), 6)
-	# accent torches near the tavern
 	var tp := path_points[path_points.size() - 1]
 	for side in [-1, 1]:
 		var flame := tp + Vector2(side * GameData.CELL_W * 0.6, -10.0)
+		var flick := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 180.0 + float(side))
 		draw_rect(Rect2(flame - Vector2(4, 9), Vector2(8, 18)), _accent)
-		draw_rect(Rect2(flame - Vector2(3, 6), Vector2(6, 9)), Color(1, 0.95, 0.6))
+		draw_rect(Rect2(flame - Vector2(3, 6), Vector2(6, 9)), Color(1, 0.95, 0.6, 0.7 + 0.3 * flick))
 
 	if highlight_build:
 		_draw_build_highlight()
+
+
+func _draw_ground(cell: Vector2i, rect: Rect2) -> void:
+	var v := PixelArt.hash01(cell.x, cell.y, 11)
+	var base := _grass.lerp(_grass2, v)
+	draw_rect(rect, base)
+
+	# mottled patches
+	for i in 4:
+		var hx := PixelArt.hash01(cell.x, cell.y, i * 13 + 1)
+		var hy := PixelArt.hash01(cell.x, cell.y, i * 13 + 2)
+		var hs := PixelArt.hash01(cell.x, cell.y, i * 13 + 3)
+		var sz := Vector2(18.0 + hs * 40.0, 12.0 + hs * 26.0)
+		var p := rect.position + Vector2(6.0 + hx * (GameData.CELL_W - 12.0 - sz.x), 6.0 + hy * (GameData.CELL_H - 12.0 - sz.y))
+		var col := base.lightened(0.05 + hx * 0.04) if i % 2 == 0 else base.darkened(0.06 + hy * 0.04)
+		draw_rect(Rect2(p, sz), col)
+
+	# dirt patch
+	if PixelArt.hash01(cell.x, cell.y, 91) < 0.22:
+		var dh := PixelArt.hash01(cell.x, cell.y, 92)
+		var dp := rect.position + Vector2(8.0 + dh * 40.0, 10.0 + dh * 30.0)
+		var dsz := Vector2(22.0 + dh * 26.0, 14.0 + dh * 18.0)
+		var dirt := _road2.lerp(_grass, 0.25).darkened(0.05)
+		draw_rect(Rect2(dp, dsz), dirt)
+		draw_rect(Rect2(dp + Vector2(4, 4), dsz - Vector2(8, 8)), dirt.lightened(0.06))
+
+	# grass tufts
+	var tufts := 2 + int(PixelArt.hash01(cell.x, cell.y, 51) * 4.0)
+	for i in tufts:
+		var tx := rect.position.x + 8.0 + PixelArt.hash01(cell.x, cell.y, 60 + i) * (GameData.CELL_W - 16.0)
+		var ty := rect.position.y + 10.0 + PixelArt.hash01(cell.x, cell.y, 70 + i) * (GameData.CELL_H - 22.0)
+		var tc := _grass.lightened(0.16 + 0.10 * PixelArt.hash01(cell.x, cell.y, 80 + i))
+		var th := 5.0 + PixelArt.hash01(cell.x, cell.y, 90 + i) * 5.0
+		draw_rect(Rect2(Vector2(tx, ty), Vector2(2, th)), tc)
+		draw_rect(Rect2(Vector2(tx - 3.0, ty + 3.0), Vector2(2, th - 2.0)), tc.darkened(0.06))
+		draw_rect(Rect2(Vector2(tx + 3.0, ty + 2.0), Vector2(2, th - 1.0)), tc.darkened(0.03))
+
+	# pebbles
+	var pebbles := int(PixelArt.hash01(cell.x, cell.y, 101) * 3.0)
+	for i in pebbles:
+		var px := rect.position.x + 8.0 + PixelArt.hash01(cell.x, cell.y, 110 + i) * (GameData.CELL_W - 16.0)
+		var py := rect.position.y + 8.0 + PixelArt.hash01(cell.x, cell.y, 120 + i) * (GameData.CELL_H - 16.0)
+		var pc := _road2.lerp(_grass, 0.2).lightened(0.2)
+		draw_rect(Rect2(Vector2(px, py), Vector2(4, 3)), pc)
+		draw_rect(Rect2(Vector2(px + 1, py + 2), Vector2(3, 2)), pc.darkened(0.15))
+
+
+func _draw_road(cell: Vector2i, rect: Rect2) -> void:
+	draw_rect(rect, _road.darkened(0.22))
+	var sw := GameData.CELL_W / 3.0
+	var sh := GameData.CELL_H / 3.0
+	for sy in 3:
+		for sx in 3:
+			var h := PixelArt.hash01(cell.x * 3 + sx, cell.y * 3 + sy, 5)
+			var w := sw - 4.0 + h * 2.0
+			var hh := sh - 4.0 + h * 2.0
+			var p := rect.position + Vector2(sx * sw + 2.0, sy * sh + 2.0)
+			var col := _road.lerp(_road2, h * 0.9)
+			draw_rect(Rect2(p, Vector2(w, hh)), col)
+			draw_rect(Rect2(p, Vector2(w, 2.0)), col.lightened(0.14))
+			draw_rect(Rect2(p + Vector2(0, hh - 2.0), Vector2(w, 2.0)), col.darkened(0.18))
+			if h > 0.78:
+				draw_rect(Rect2(p + Vector2(w * 0.3, 3.0), Vector2(1.5, hh * 0.6)), col.darkened(0.35))
+	# scattered pebbles and the odd skull
+	for i in 2:
+		var px := rect.position.x + 6.0 + PixelArt.hash01(cell.x, cell.y, 141 + i) * (GameData.CELL_W - 12.0)
+		var py := rect.position.y + 6.0 + PixelArt.hash01(cell.x, cell.y, 151 + i) * (GameData.CELL_H - 12.0)
+		var pc := _road.lightened(0.12) if i == 0 else _road2.darkened(0.1)
+		draw_rect(Rect2(Vector2(px, py), Vector2(3, 2)), pc)
+	if PixelArt.hash01(cell.x, cell.y, 131) < 0.06:
+		PixelArt.draw_sprite(self, "bones", cell_center(cell) + Vector2(0, 10), 2)
 
 
 func _draw_build_highlight() -> void:
