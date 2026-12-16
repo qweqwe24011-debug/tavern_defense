@@ -55,7 +55,7 @@ const THEMES := [
 	{"grass": "#7a5a2a", "grass2": "#6a4c22", "road": "#7a6a58", "road2": "#635446", "accent": "#ffb04a", "sky": "#1c140c"},
 	{"grass": "#4a4a5a", "grass2": "#3e3e4c", "road": "#7a7a8a", "road2": "#636370", "accent": "#ff6a5a", "sky": "#14141c"},
 	{"grass": "#c8a85a", "grass2": "#b89850", "road": "#6e6558", "road2": "#585144", "accent": "#ffe08a", "sky": "#20180c"},
-	{"grass": "#c8d8e8", "grass2": "#b4c6d8", "road": "#7a8aa0", "road2": "#64748a", "accent": "#8ae8ff", "sky": "#101a24"},
+	{"grass": "#b6ccdd", "grass2": "#a2b9cc", "road": "#5c6d86", "road2": "#48586e", "accent": "#8ae8ff", "sky": "#101a24"},
 	{"grass": "#2a3444", "grass2": "#232c3a", "road": "#4a5468", "road2": "#3b4454", "accent": "#8ac8ff", "sky": "#0a0e14"},
 	{"grass": "#4a3a3a", "grass2": "#3f3232", "road": "#6a5a4a", "road2": "#574a3c", "accent": "#ffaa66", "sky": "#120c0c"},
 	{"grass": "#5a2a2a", "grass2": "#4c2424", "road": "#8a5a44", "road2": "#734836", "accent": "#ff7a3a", "sky": "#1c0c08"},

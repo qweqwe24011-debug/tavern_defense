@@ -165,6 +165,9 @@ func _run_shot_mode() -> void:
 	show_game(5)
 	await _wait_frames(6)
 	await _save_shot(out_dir + "/08_desert.png")
+	show_game(6)
+	await _wait_frames(6)
+	await _save_shot(out_dir + "/09_ice.png")
 	print("SHOT MODE DONE")
 	get_tree().quit()
 

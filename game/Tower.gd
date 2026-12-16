@@ -22,6 +22,9 @@ func setup(game_ref, type_id_: String, cell_: Vector2i) -> void:
 	invested = int(data["cost"])
 	position = game.board.cell_center(cell)
 	z_index = 2
+	# The Blender-rendered textures are high resolution; nearest filtering
+	# would turn them into noise when scaled down. Pixel sprites stay crisp.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if PixelArt.get_override_texture(type_id) != null else CanvasItem.TEXTURE_FILTER_NEAREST
 	queue_redraw()
 
 

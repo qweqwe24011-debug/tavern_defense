@@ -105,6 +105,7 @@ func _build_shop() -> void:
 		var b := UiKit.button("", 19, Vector2(272, 66))
 		var icon_tex := PixelArt.get_override_texture(t["id"])
 		b.icon = icon_tex if icon_tex != null else PixelArt.get_texture(t["id"])
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if icon_tex != null else CanvasItem.TEXTURE_FILTER_NEAREST
 		b.expand_icon = true
 		b.add_theme_constant_override("icon_max_width", 30)
 		b.tooltip_text = String(t["desc"])
