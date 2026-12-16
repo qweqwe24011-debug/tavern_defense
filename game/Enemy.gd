@@ -43,6 +43,8 @@ func setup(game_ref, type_id: String, mult: float, start_distance: float = 0.0) 
 	distance = start_distance
 	position = game.board.point_at(distance)
 	z_index = 3
+	# High-res rendered art is filtered smoothly; pixel sprites stay crisp.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if PixelArt.get_override_texture(String(data["sprite"])) != null else CanvasItem.TEXTURE_FILTER_NEAREST
 	queue_redraw()
 
 
@@ -109,15 +111,23 @@ func take_damage(amount: float, damage_type: int) -> void:
 func _draw() -> void:
 	if data.is_empty():
 		return
-	var tex := PixelArt.get_texture(String(data["sprite"]))
-	if tex == null:
+	var old_tex := PixelArt.get_texture(String(data["sprite"]))
+	var over := PixelArt.get_override_texture(String(data["sprite"]))
+	if old_tex == null and over == null:
 		return
-	var s := sprite_scale
-	var size := Vector2(tex.get_size()) * s
 	var bob_off := Vector2(0, sin(bob * 9.0) * 2.0)
+	var size: Vector2
+	if over != null:
+		var tex_size := Vector2(over.get_size())
+		size = tex_size * ((radius * 3.4) / tex_size.y)
+	else:
+		size = Vector2(old_tex.get_size()) * sprite_scale
 	var top_left := -size * 0.5 + bob_off
-	PixelArt.draw_shadow(self, Vector2(0, size.y * 0.38), size.x * 0.38, 6.0)
-	draw_texture_rect(tex, Rect2(top_left, size), false)
+	PixelArt.draw_shadow(self, Vector2(0, size.y * 0.38), maxf(size.x * 0.38, radius), 6.0)
+	if over != null:
+		draw_texture_rect(over, Rect2(top_left, size), false)
+	else:
+		draw_texture_rect(old_tex, Rect2(top_left, size), false)
 	var w := maxf(48.0, size.x * 0.8)
 	var y := top_left.y - 16.0
 	draw_rect(Rect2(Vector2(-w * 0.5 - 2.0, y - 2.0), Vector2(w + 4.0, 13.0)), Color(0.06, 0.04, 0.08, 0.9))
